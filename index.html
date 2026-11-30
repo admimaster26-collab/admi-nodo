@@ -59,7 +59,7 @@
 </head>
 <body>
 <div id="loginGate" class="login"><div class="loginBox"><h1>NODO ADMIN</h1><p>Panel maestro general multi-oficina.</p><label>Usuario</label><input id="loginUser" autocomplete="username"><label>Clave</label><input id="loginPass" type="password" autocomplete="current-password"><button class="primary" style="width:100%;margin-top:16px" onclick="adminLogin()">Ingresar</button><div id="loginMsg" class="loginMsg"></div></div></div>
-<div id="appView" class="app hidden"><aside><div class="brand"><h1>NODO ADMIN</h1><p>Administración general: oficinas y puestos, workers, operadores, billeteras, solicitudes y métricas.</p></div><div id="adminInfo" class="adminInfo hidden"></div><div class="nav"><button class="navBtn active" data-section="dashboard" onclick="showSection('dashboard')">Dashboard <span class="badge" id="badgeDashboard">0</span></button><button class="navBtn" data-section="operacion-vivo" onclick="showSection('operacion-vivo')">Operación en vivo <span class="badge" id="badgeOperacionVivo">Live</span></button><button class="navBtn" data-section="crecimiento" onclick="showSection('crecimiento')">Crecimiento <span class="badge" id="badgeCrecimiento">Nuevo</span></button><button class="navBtn" data-section="reconexion" onclick="showSection('reconexion')">Reconexión <span class="badge" id="badgeReconexion">0</span></button><button class="navBtn" data-section="mapa" onclick="showSection('mapa')">Mapa Maestro <span class="badge" id="badgeMapa">Nuevo</span></button><button class="navBtn" data-section="portal-rutas" onclick="showSection('portal-rutas')">Portal / Rutas <span class="badge" id="badgeRutas">0</span></button><button class="navBtn" data-section="aliases" onclick="showSection('aliases')">Aliases Chunior <span class="badge" id="badgeAliases">0</span></button><button class="navBtn" data-section="solicitudes" onclick="showSection('solicitudes')">Solicitudes <span class="badge" id="badgeSolicitudes">0</span></button><button class="navBtn" data-section="worker" onclick="showSection('worker')">Worker <span class="badge" id="badgeWorker">0</span></button><button class="navBtn" data-section="operadores" onclick="showSection('operadores')">Accesos al Admi <span class="badge" id="badgeOperadores">0</span></button><button class="navBtn" data-section="billeteras" onclick="showSection('billeteras')">Billeteras <span class="badge" id="badgeBilleteras">0</span></button><button class="navBtn" data-section="movimientos" onclick="showSection('movimientos')">Movimientos <span class="badge" id="badgeMovRevisar">0</span></button><button class="navBtn" data-section="rendimiento" onclick="showSection('rendimiento')">Rendimiento</button><button class="navBtn" data-section="crm" onclick="showSection('crm')">CRM</button><button class="navBtn" data-section="recuperacion" onclick="showSection('recuperacion')">Recuperación <span class="badge" id="badgeRecup">·</span></button><button class="navBtn" data-section="monitoreo" onclick="showSection('monitoreo')">Monitoreo <span class="badge" id="badgeMonitoreo">·</span></button><button class="navBtn" data-section="pcs" onclick="showSection('pcs')">Oficinas <span class="badge" id="badgePcs">0</span></button><button class="navBtn" data-section="importador" onclick="showSection('importador')">📥 Importador <span class="badge" id="badgeImportador">CSV</span></button><button class="navBtn" data-section="config" onclick="showSection('config')">Configuración <span class="badge" id="badgeConfig">0</span></button></div></aside><main><div class="top"><div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Resumen general actualizado por oficina.</p></div><div class="top-actions"><select id="globalPc" onchange="cambiarOficinaAdmin()"></select><button class="blue" onclick="reloadAll(true)">Actualizar todo</button><button class="danger" onclick="adminLogout()">Cerrar sesión</button></div></div>
+<div id="appView" class="app hidden"><aside><div class="brand"><h1>NODO ADMIN</h1><p>Administración general: oficinas y puestos, workers, operadores, billeteras, solicitudes y métricas.</p></div><div id="adminInfo" class="adminInfo hidden"></div><div class="nav"><button class="navBtn active" data-section="dashboard" onclick="showSection('dashboard')">Dashboard <span class="badge" id="badgeDashboard">0</span></button><button class="navBtn" data-section="operacion-vivo" onclick="showSection('operacion-vivo')">Operación en vivo <span class="badge" id="badgeOperacionVivo">Live</span></button><button class="navBtn" data-section="crecimiento" onclick="showSection('crecimiento')">Crecimiento <span class="badge" id="badgeCrecimiento">Nuevo</span></button><button class="navBtn" data-section="bonos" onclick="showSection('bonos');bonosCargar()">Bonos <span class="badge" id="badgeBonos">0</span></button><button class="navBtn" data-section="reconexion" onclick="showSection('reconexion')">Reconexión <span class="badge" id="badgeReconexion">0</span></button><button class="navBtn" data-section="mapa" onclick="showSection('mapa')">Mapa Maestro <span class="badge" id="badgeMapa">Nuevo</span></button><button class="navBtn" data-section="portal-rutas" onclick="showSection('portal-rutas')">Portal / Rutas <span class="badge" id="badgeRutas">0</span></button><button class="navBtn" data-section="aliases" onclick="showSection('aliases')">Aliases Chunior <span class="badge" id="badgeAliases">0</span></button><button class="navBtn" data-section="solicitudes" onclick="showSection('solicitudes')">Solicitudes <span class="badge" id="badgeSolicitudes">0</span></button><button class="navBtn" data-section="worker" onclick="showSection('worker')">Worker <span class="badge" id="badgeWorker">0</span></button><button class="navBtn" data-section="operadores" onclick="showSection('operadores')">Accesos al Admi <span class="badge" id="badgeOperadores">0</span></button><button class="navBtn" data-section="billeteras" onclick="showSection('billeteras')">Billeteras <span class="badge" id="badgeBilleteras">0</span></button><button class="navBtn" data-section="movimientos" onclick="showSection('movimientos')">Movimientos <span class="badge" id="badgeMovRevisar">0</span></button><button class="navBtn" data-section="rendimiento" onclick="showSection('rendimiento')">Rendimiento</button><button class="navBtn" data-section="crm" onclick="showSection('crm')">CRM</button><button class="navBtn" data-section="recuperacion" onclick="showSection('recuperacion')">Recuperación <span class="badge" id="badgeRecup">·</span></button><button class="navBtn" data-section="monitoreo" onclick="showSection('monitoreo')">Monitoreo <span class="badge" id="badgeMonitoreo">·</span></button><button class="navBtn" data-section="pcs" onclick="showSection('pcs')">Oficinas <span class="badge" id="badgePcs">0</span></button><button class="navBtn" data-section="importador" onclick="showSection('importador')">📥 Importador <span class="badge" id="badgeImportador">CSV</span></button><button class="navBtn" data-section="config" onclick="showSection('config')">Configuración <span class="badge" id="badgeConfig">0</span></button></div></aside><main><div class="top"><div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Resumen general actualizado por oficina.</p></div><div class="top-actions"><select id="globalPc" onchange="cambiarOficinaAdmin()"></select><button class="blue" onclick="reloadAll(true)">Actualizar todo</button><button class="danger" onclick="adminLogout()">Cerrar sesión</button></div></div>
 <section id="section-dashboard" class="section active admin-v21-dashboard">
   <div class="v21-hero">
     <div>
@@ -664,6 +664,64 @@
   </div>
 
   <div id="crmResultados"><p class="small">Escribí al menos 3 caracteres y apretá Buscar.</p></div>
+</section>
+
+<section id="section-bonos" class="section">
+  <div class="card-h" style="align-items:flex-start">
+    <div>
+      <div class="v21-eyebrow">NODO ADMIN · BONOS</div>
+      <h2>Promociones — armar y seguir</h2>
+      <p>Cada oficina arma sus promociones de bono: porcentaje o monto fijo, cuándo valen, presupuesto y lista negra. El motor las aplica solo en el portal; acá se configuran y se ve cuánto se entregó.</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="primary" onclick="bonosNuevo()">+ Armar promoción</button>
+      <button class="blue" onclick="bonosCargar()">Actualizar</button>
+    </div>
+  </div>
+
+  <div id="bonoForm" class="card hidden" style="margin-bottom:14px">
+    <div class="card-h"><h3 id="bonoFormTitulo">Armar promoción</h3><button class="small danger" onclick="bonosCerrarForm()">Cerrar</button></div>
+    <div class="card-b">
+      <input type="hidden" id="bono_id">
+      <div class="grid2">
+        <div class="row"><label>Nombre</label><input id="bono_nombre" placeholder="Ej: Primer ingreso 20%"></div>
+        <div class="row"><label>Oficina</label><select id="bono_pc"></select></div>
+        <div class="row"><label>Modo</label><select id="bono_modo" onchange="bonoModoCambio()"><option value="PCT">Porcentaje (%)</option><option value="FIJO">Monto fijo ($)</option><option value="PROGRESIVO">Progresivo por cargas</option></select></div>
+        <div class="row" id="bonoValorRow"><label>Valor (% o $ según el modo)</label><input id="bono_valor" type="number" min="0" placeholder="20"></div>
+        <div class="row" id="bonoHitosRow" style="display:none"><label>Hitos del progresivo (carga → monto)</label><div id="bonoHitos"></div><button class="small blue" type="button" onclick="bonoHitoAgregar()">+ hito</button><div class="v27-nota">Ej: carga 2 → $1.000, carga 5 → $3.000, carga 10 → $8.000. Monto fijo, sin extras; el recobro queda en “cada vez”.</div></div>
+        <div class="row"><label>Extra por app instalada</label><input id="bono_extra_app" type="number" min="0" placeholder="20"></div>
+        <div class="row"><label>Extra por notificaciones</label><input id="bono_extra_push" type="number" min="0" placeholder="10"></div>
+        <div class="row"><label>Tope por persona ($, opcional)</label><input id="bono_tope" type="number" min="0" placeholder="50000"></div>
+        <div class="row"><label>¿Entregar a quien no tiene la app?</label><select id="bono_permite_sin_app"><option value="true">Sí</option><option value="false">No</option></select></div>
+        <div class="row"><label>Recobro</label><select id="bono_repetir"><option value="NUNCA">Una vez en la vida</option><option value="MES">Una vez por mes</option><option value="SEMANA">Una vez por semana</option><option value="SIEMPRE">Cada vez que cumpla</option><option value="MANO">Solo si lo habilita un encargado</option></select></div>
+        <div class="row"><label>¿Bono no retirable?</label><select id="bono_no_extraible"><option value="false">No</option><option value="true">Sí (se descuenta en el retiro)</option></select></div>
+      </div>
+      <div class="row"><label>Días que vale (vacío = todos)</label>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;padding-top:4px">
+          <label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" class="bonoDia" value="0"> Dom</label>
+          <label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" class="bonoDia" value="1"> Lun</label>
+          <label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" class="bonoDia" value="2"> Mar</label>
+          <label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" class="bonoDia" value="3"> Mié</label>
+          <label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" class="bonoDia" value="4"> Jue</label>
+          <label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" class="bonoDia" value="5"> Vie</label>
+          <label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" class="bonoDia" value="6"> Sáb</label>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="row"><label>Franja horaria — desde (opcional)</label><input id="bono_franja_desde" type="time"></div>
+        <div class="row"><label>Franja horaria — hasta (opcional)</label><input id="bono_franja_hasta" type="time"></div>
+        <div class="row"><label>Vigente desde (opcional)</label><input id="bono_desde" type="date"></div>
+        <div class="row"><label>Vigente hasta (opcional)</label><input id="bono_hasta" type="date"></div>
+        <div class="row"><label>Inversión / presupuesto ($, opcional)</label><input id="bono_inversion" type="number" min="0" placeholder="corta sola al agotarse"></div>
+        <div class="row"><label>Cupo de personas (opcional)</label><input id="bono_cupo" type="number" min="0"></div>
+      </div>
+      <div class="row"><label>Mensaje al jugador</label><textarea id="bono_mensaje" placeholder="🎁 {pct} de bono en tu carga, hasta {tope}"></textarea></div>
+      <div class="notice" style="margin-top:4px">Filtros de elegibilidad (inactivo X días, cargó más de, teléfono validado, solo nuevos): <b>pendientes de motor</b> — todavía no se aplican. Se agregan en la próxima etapa.</div>
+      <div class="actions"><button class="primary" onclick="bonosGuardar()">Guardar promoción</button><button onclick="bonosCerrarForm()">Cancelar</button></div>
+    </div>
+  </div>
+
+  <div id="bonosLista"><p class="small">Cargando…</p></div>
 </section>
 
 <section id="section-recuperacion" class="section">
@@ -4290,7 +4348,7 @@ async function buscarCrm(){
   var GRUPOS=[
     {id:'inicio', t:null, s:['inicio']},
     {id:'op',  t:'📋 Operación',          s:['solicitudes','operacion-vivo','movimientos','fuera-de-nodo','billeteras']},
-    {id:'eq',  t:'👥 Equipo y jugadores', s:['crecimiento','rendimiento','crm','recuperacion','reconexion']},
+    {id:'eq',  t:'👥 Equipo y jugadores', s:['crecimiento','bonos','rendimiento','crm','recuperacion','reconexion']},
     {id:'ctl', t:'🛰️ Control',            s:['monitoreo','dashboard','worker','mora']},
     {id:'cfg', t:'⚙️ Configuración',      s:['altaofi','operadores','importador','portal-rutas','aliases','mapa','pcs','config','ajustes-admin']}
   ];
@@ -4301,6 +4359,7 @@ async function buscarCrm(){
     dashboard:['Tablero clásico','La vista anterior del resumen por oficina.'],
     'operacion-vivo':['Operación en vivo','Lo último que pasó: operaciones, errores, solicitudes, chats y billeteras.'],
     crecimiento:['Crecimiento y rendimiento','Bonos, jugadores nuevos, vínculos y cómo rinde cada operador.'],
+    bonos:['Bonos · Promociones','Armá promociones de bono, prendé/pausá y mirá cuánto se entregó.'],
     solicitudes:['Solicitudes','Todo lo que pidieron los jugadores desde el portal, de todas tus oficinas.'],
     movimientos:['Movimientos de caja','Plata movida a mano: transferencias, cambios de billetera, depósitos sin reclamar y propinas.'],
     mora:['Mora · operador autónomo','Prender y apagar a Mora por oficina, ver si está viva y resolver las cargas sin confirmar.'],
@@ -4820,5 +4879,269 @@ async function buscarCrm(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(arranque,1700); });
   else setTimeout(arranque,1700);
 })();
+</script>
+<script id="bonosJs">
+// ── Bonos · Promociones (Motor de bonos) ─────────────────────────────────────
+// Lista y arma campañas sobre las RPC admin_bonos_* que ya existen. El motor
+// (bono_puede_cobrar / panel_bono_para) aplica: estado, fechas, días, franjas,
+// permite_sin_app, lista negra, repetir, cupo, inversión, tope, valor + extras.
+window._bonosCache = window._bonosCache || [];
+
+async function bonosCargar(){
+  const cont = $("bonosLista"); if(cont) cont.innerHTML = '<p class="small">Cargando…</p>';
+  try{
+    const { data, error } = await supabaseClient.rpc("admin_bonos_listar", { p_session_token: requireAdminToken() });
+    if(error) throw error;
+    window._bonosCache = (data && data.campanas) || [];
+    bonosRenderLista(window._bonosCache);
+    const b = $("badgeBonos"); if(b) b.textContent = window._bonosCache.filter(c=>c.estado==="ACTIVA").length;
+  }catch(e){ if(cont) cont.innerHTML = '<p class="small" style="color:#fca5a5">Error: '+safe(e.message)+'</p>'; }
+}
+
+function bonosRenderLista(camps){
+  const cont = $("bonosLista"); if(!cont) return;
+  if(!camps.length){ cont.innerHTML = '<div class="notice">No hay promociones todavía. Tocá “+ Armar promoción”.</div>'; return; }
+  const estPill = e => ({ACTIVA:"ok",PAUSADA:"warn",BORRADOR:"info",TERMINADA:"off"}[e]||"info");
+  const unidad = m => m==="FIJO" ? "$" : "%";
+  cont.innerHTML = '<div class="tableWrap"><table><thead><tr><th>Promoción</th><th>Oficina</th><th>Estado</th><th>Bono</th><th class="num">Entregados</th><th class="num">Gastado / Inversión</th><th>Último</th><th class="num">L. negra</th><th>Acciones</th></tr></thead><tbody>'
+    + camps.map(c=>{
+        const u = unidad(c.modo);
+        const base = c.modo==="PROGRESIVO" ? ("Progresivo ("+(((c.condiciones&&c.condiciones.hitos)||[]).length)+" hitos)") : (c.modo==="FIJO" ? ("$"+Number(c.valor||0).toLocaleString("es-AR")) : (Number(c.valor||0)+"%"));
+        const extras = [ c.extra_app?("+"+c.extra_app+u+" app"):"", c.extra_push?("+"+c.extra_push+u+" push"):"" ].filter(Boolean).join(" ");
+        const inv = c.inversion ? ("/"+money(c.inversion)) : "";
+        return '<tr>'
+          + '<td><strong>'+safe(c.nombre)+'</strong>'+(c.no_extraible?' '+pill("no retirable","off"):"")
+            + '<br><span class="muted">'+safe(c.repetir||"NUNCA")+(c.tope_persona?(" · tope "+money(c.tope_persona)):"")+'</span></td>'
+          + '<td>'+safe(pcLabel(c.pc_codigo))+'</td>'
+          + '<td>'+pill(c.estado||"-",estPill(c.estado))+'</td>'
+          + '<td>'+safe(base)+(extras?('<br><span class="muted">'+safe(extras)+'</span>'):"")+'</td>'
+          + '<td class="num">'+safe(c.entregados||0)+'<br><span class="muted">'+safe(c.personas||0)+' pers.</span></td>'
+          + '<td class="num">'+money(c.gastado||0)+(inv?('<br><span class="muted">'+safe(inv)+'</span>'):"")+'</td>'
+          + '<td>'+(c.ultimo?fecha(c.ultimo):"—")+'</td>'
+          + '<td class="num">'+safe(c.en_lista_negra||0)+'</td>'
+          + '<td><div class="rowActions"><button class="small blue" onclick="bonosEditar('+c.id+')">Editar</button><button class="small" onclick="bonosUsuarios('+c.id+')">Usuarios</button><button class="small" onclick="bonosMensajes('+c.id+')">Mensajes</button><button class="small" onclick="bonosListaNegra('+c.id+')">L. negra</button>'
+            + (c.estado!=="ACTIVA" ? '<button class="small primary" onclick="bonosEstado('+c.id+",'ACTIVA')\">Activar</button>" : '<button class="small warning" onclick="bonosEstado('+c.id+",'PAUSADA')\">Pausar</button>")
+            + '</div></td>'
+          + '</tr>';
+      }).join("")
+    + '</tbody></table></div>';
+}
+
+function bonosLlenarOficinas(sel){
+  const e = $("bono_pc"); if(!e) return;
+  const forced = scopePc();
+  let cods = [...new Set([...(pcs||[]).map(p=>p.pc_codigo),"P1","P2","P3","P4","P5","P6"].map(normPc).filter(Boolean))].sort((a,b)=>pcNum(a)-pcNum(b));
+  if(forced) cods = [forced];
+  e.innerHTML = cods.map(c=>'<option value="'+safe(c)+'">'+safe(pcLabel(c))+'</option>').join("");
+  e.value = normPc(sel) || forced || pcSeleccionada() || cods[0] || "";
+}
+
+function bonosNuevo(){
+  setVals({bono_id:"",bono_nombre:"",bono_valor:"",bono_extra_push:"",bono_extra_app:"",bono_tope:"",bono_desde:"",bono_hasta:"",bono_inversion:"",bono_cupo:"",bono_franja_desde:"",bono_franja_hasta:"",bono_mensaje:""});
+  setVals({bono_modo:"PCT",bono_repetir:"NUNCA",bono_permite_sin_app:"true",bono_no_extraible:"false"});
+  document.querySelectorAll(".bonoDia").forEach(c=>c.checked=false);
+  bonosLlenarOficinas("");
+  window._bonoHitos=[]; bonoHitoRender(); bonoModoCambio();
+  $("bonoFormTitulo").textContent = "Armar promoción";
+  $("bonoForm").classList.remove("hidden");
+  $("bono_nombre").focus();
+}
+
+function bonosEditar(id){
+  const c = (window._bonosCache||[]).find(x=>String(x.id)===String(id)); if(!c) return;
+  setVals({bono_id:c.id,bono_nombre:c.nombre,bono_valor:c.valor,bono_extra_push:c.extra_push,bono_extra_app:c.extra_app,
+    bono_tope:(c.tope_persona??""),bono_desde:(c.desde||""),bono_hasta:(c.hasta||""),bono_inversion:(c.inversion??""),
+    bono_cupo:(c.cupo_personas??""),bono_mensaje:(c.mensaje_jugador||"")});
+  setVals({bono_modo:(c.modo||"PCT"),bono_repetir:(c.repetir||"NUNCA"),bono_permite_sin_app:String(c.permite_sin_app!==false),bono_no_extraible:String(!!c.no_extraible)});
+  bonosLlenarOficinas(c.pc_codigo);
+  const dias = Array.isArray(c.dias) ? c.dias.map(Number) : [];
+  document.querySelectorAll(".bonoDia").forEach(ch=>{ ch.checked = dias.indexOf(Number(ch.value))>=0; });
+  const fr = (Array.isArray(c.franjas) && c.franjas[0]) ? c.franjas[0] : null;
+  setVals({bono_franja_desde:(fr?(fr.desde||""):""),bono_franja_hasta:(fr?(fr.hasta||""):"")});
+  window._bonoHitos=(c.condiciones&&Array.isArray(c.condiciones.hitos))?c.condiciones.hitos.map(h=>({n:h.n,monto:h.monto})):[]; bonoHitoRender(); bonoModoCambio();
+  $("bonoFormTitulo").textContent = "Editar promoción";
+  $("bonoForm").classList.remove("hidden");
+  scrollTo(0,0);
+}
+
+function bonosCerrarForm(){ const f=$("bonoForm"); if(f) f.classList.add("hidden"); }
+
+async function bonosGuardar(){
+  if(!val("bono_nombre")) return toast("Poné un nombre","err");
+  if(!val("bono_pc")) return toast("Elegí la oficina","err");
+  const dias = [].slice.call(document.querySelectorAll(".bonoDia:checked")).map(c=>Number(c.value));
+  const fd = val("bono_franja_desde"), fh = val("bono_franja_hasta");
+  const franjas = (fd && fh) ? [{desde:fd, hasta:fh}] : [];
+  const camp = {
+    nombre: val("bono_nombre"), pc_codigo: val("bono_pc"), modo: val("bono_modo"),
+    valor: num("bono_valor"), extra_push: num("bono_extra_push"), extra_app: num("bono_extra_app"),
+    tope_persona: val("bono_tope"), permite_sin_app: val("bono_permite_sin_app")==="true",
+    repetir: val("bono_repetir"), dias: dias, franjas: franjas,
+    desde: val("bono_desde"), hasta: val("bono_hasta"),
+    inversion: val("bono_inversion"), cupo_personas: val("bono_cupo"),
+    no_extraible: val("bono_no_extraible")==="true", mensaje_jugador: val("bono_mensaje")
+  };
+  if(camp.modo==="PROGRESIVO"){
+    const hitos=(window._bonoHitos||[]).filter(h=>Number(h.n)>0&&Number(h.monto)>0).map(h=>({n:Number(h.n),monto:Number(h.monto)})).sort((a,b)=>a.n-b.n);
+    if(!hitos.length) return toast("Agregá al menos un hito (carga → monto)","err");
+    camp.condiciones={hitos:hitos}; camp.repetir="SIEMPRE"; camp.valor=0;
+  }
+  const id = val("bono_id"); if(id) camp.id = id;
+  try{
+    const { data, error } = await supabaseClient.rpc("admin_bonos_guardar", { p_session_token: requireAdminToken(), p_campana: camp });
+    if(error) throw error;
+    if(data && data.ok===false) return toast("No se pudo guardar","err");
+    toast("Promoción guardada","okb");
+    bonosCerrarForm();
+    bonosCargar();
+  }catch(e){ toast("Error: "+e.message,"err"); }
+}
+
+async function bonosEstado(id, estado){
+  try{
+    const { data, error } = await supabaseClient.rpc("admin_bonos_estado", { p_session_token: requireAdminToken(), p_id: Number(id), p_estado: estado });
+    if(error) throw error;
+    toast("Estado: "+estado, "okb");
+    bonosCargar();
+  }catch(e){ toast("Error: "+e.message,"err"); }
+}
+
+// ── Pantalla: Usuarios de una promoción ──────────────────────────────────────
+async function bonosUsuarios(id){
+  const c=(window._bonosCache||[]).find(x=>String(x.id)===String(id))||{};
+  const titulo="Usuarios · "+safe(c.nombre||("#"+id));
+  abrirModal(titulo,'<p class="small">Cargando…</p>');
+  try{
+    const tok=requireAdminToken();
+    const [rl,ru]=await Promise.all([
+      supabaseClient.rpc("admin_bonos_lista",{p_session_token:tok,p_id:Number(id)}),
+      supabaseClient.rpc("admin_bonos_universo",{p_session_token:tok,p_pc_codigo:(c.pc_codigo||pcSeleccionada()),p_dias:60})
+    ]);
+    if(rl.error) throw rl.error;
+    const lista=(rl.data&&rl.data.lista)||[]; const uni=(ru&&ru.data)||{};
+    const filas=lista.length?lista.map(u=>'<tr><td><strong>'+safe(u.usuario)+'</strong></td><td>'+safe(u.telefono||"—")+'</td>'
+      +'<td>'+(u.contactado_at?pill("sí","ok"):'<button class="small blue" onclick="bonosContactar('+id+',\''+encodeURIComponent(u.usuario)+'\')">Marcar</button>')+'</td>'
+      +'<td>'+(u.cobrado_at?pill("cobró","ok"):pill("no","off"))+'</td></tr>').join(""):'<tr><td colspan="4" class="empty">La lista está vacía. Agregá candidatos abajo.</td></tr>';
+    const html='<div class="notice">Oficina '+safe(pcLabel(c.pc_codigo||""))+' · cargaron en 60 días: <b>'+safe(uni.sin_app||0)+'</b> sin app · <b>'+safe(uni.con_app||0)+'</b> con app.</div>'
+      +'<div class="tableWrap" style="margin:8px 0"><table><thead><tr><th>Usuario</th><th>Teléfono</th><th>Contactado</th><th>Cobró</th></tr></thead><tbody>'+filas+'</tbody></table></div>'
+      +'<div class="card"><div class="card-h"><h3>Agregar candidatos</h3></div><div class="card-b">'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'
+      +'<label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="bluSinApp" checked> Solo sin app</label>'
+      +'<label style="font-weight:400">Días <input id="bluDias" type="number" value="60" style="width:70px"></label>'
+      +'<button class="blue small" onclick="bonosCandidatos('+id+')">Buscar</button><span style="flex:1"></span>'
+      +'<input id="bluManual" placeholder="usuario manual" style="width:150px"><button class="small primary" onclick="bonosAgregarManual('+id+')">Agregar</button>'
+      +'</div><div id="bluCandidatos"><p class="small">Tocá “Buscar” para traer los que cargaron hace poco.</p></div></div></div>';
+    abrirModal(titulo,html);
+  }catch(e){ abrirModal(titulo,'<p class="small" style="color:#fca5a5">Error: '+safe(e.message)+'</p>'); }
+}
+async function bonosContactar(id,usuarioEnc){
+  try{ const{error}=await supabaseClient.rpc("admin_bonos_marcar_contactado",{p_session_token:requireAdminToken(),p_id:Number(id),p_usuario:decodeURIComponent(usuarioEnc)});
+    if(error) throw error; toast("Marcado contactado","okb"); bonosUsuarios(id);
+  }catch(e){ toast("Error: "+e.message,"err"); }
+}
+async function bonosCandidatos(id){
+  const c=(window._bonosCache||[]).find(x=>String(x.id)===String(id))||{}; const box=$("bluCandidatos"); if(box)box.innerHTML='<p class="small">Buscando…</p>';
+  try{
+    const solo=$("bluSinApp")?$("bluSinApp").checked:true; const dias=Number(($("bluDias")&&$("bluDias").value)||60);
+    const{data,error}=await supabaseClient.rpc("admin_bonos_candidatos",{p_session_token:requireAdminToken(),p_pc_codigo:(c.pc_codigo||pcSeleccionada()),p_solo_sin_app:solo,p_dias:dias,p_limit:500});
+    if(error) throw error; const cands=(data&&data.candidatos)||[]; window._bluCands=cands;
+    if(!cands.length){ if(box)box.innerHTML='<div class="notice">No hay candidatos con esos filtros.</div>'; return; }
+    const filas=cands.map((u,i)=>'<tr><td><input type="checkbox" class="bluCand" data-i="'+i+'" checked></td><td><strong>'+safe(u.usuario)+'</strong></td><td>'+safe(u.telefono||"—")+'</td><td>'+(u.app?"app":"sin app")+'</td><td>'+safe(u.ultima||"")+'</td><td class="num">'+money(u.cargado||0)+'</td></tr>').join("");
+    box.innerHTML='<div class="tableWrap"><table><thead><tr><th><input type="checkbox" checked onclick="document.querySelectorAll(\'.bluCand\').forEach(function(c){c.checked=event.target.checked})"></th><th>Usuario</th><th>Tel.</th><th>App</th><th>Últ.</th><th class="num">Cargado</th></tr></thead><tbody>'+filas+'</tbody></table></div><div class="actions"><button class="primary" onclick="bonosAgregarCands('+id+')">Agregar seleccionados</button></div>';
+  }catch(e){ if(box)box.innerHTML='<p class="small" style="color:#fca5a5">Error: '+safe(e.message)+'</p>'; }
+}
+async function bonosAgregarCands(id){
+  const cands=window._bluCands||[]; const sel=[].slice.call(document.querySelectorAll(".bluCand:checked")).map(c=>cands[Number(c.dataset.i)]).filter(Boolean);
+  if(!sel.length) return toast("No seleccionaste a nadie","err");
+  const usuarios=sel.map(u=>({usuario:u.usuario,pc_codigo:u.pc_codigo,telefono:u.telefono}));
+  try{ const{data,error}=await supabaseClient.rpc("admin_bonos_lista_agregar",{p_session_token:requireAdminToken(),p_id:Number(id),p_usuarios:usuarios});
+    if(error) throw error; toast("Agregados: "+((data&&data.agregados)||0),"okb"); bonosUsuarios(id);
+  }catch(e){ toast("Error: "+e.message,"err"); }
+}
+async function bonosAgregarManual(id){
+  const c=(window._bonosCache||[]).find(x=>String(x.id)===String(id))||{}; const u=val("bluManual"); if(!u) return toast("Escribí un usuario","err");
+  try{ const{data,error}=await supabaseClient.rpc("admin_bonos_lista_agregar",{p_session_token:requireAdminToken(),p_id:Number(id),p_usuarios:[{usuario:u,pc_codigo:(c.pc_codigo||pcSeleccionada()),telefono:""}]});
+    if(error) throw error; toast("Agregados: "+((data&&data.agregados)||0),"okb"); bonosUsuarios(id);
+  }catch(e){ toast("Error: "+e.message,"err"); }
+}
+
+// ── Pantalla: Mensajes (plantillas) de una promoción ─────────────────────────
+async function bonosMensajes(id){
+  const c=(window._bonosCache||[]).find(x=>String(x.id)===String(id))||{}; const titulo="Mensajes · "+safe(c.nombre||("#"+id));
+  abrirModal(titulo,'<p class="small">Cargando…</p>');
+  try{
+    const{data,error}=await supabaseClient.rpc("admin_bonos_mensajes",{p_session_token:requireAdminToken(),p_id:Number(id)});
+    if(error) throw error; const msgs=(data&&data.mensajes)||[]; window._bluMsgs=msgs;
+    const filas=msgs.length?msgs.map(m=>'<tr><td><strong>'+safe(m.nombre)+'</strong></td><td>'+safe(m.texto)+'</td><td>'+(m.activo?pill("activo","ok"):pill("off","off"))+'</td><td><div class="rowActions"><button class="small blue" onclick="bonosMensajeEditar('+id+','+m.id+')">Editar</button><button class="small" onclick="bonosMensajeToggle('+id+','+m.id+','+(!m.activo)+')">'+(m.activo?"Desactivar":"Activar")+'</button></div></td></tr>').join(""):'<tr><td colspan="4" class="empty">Sin plantillas. El motor elige al azar entre las activas.</td></tr>';
+    const html='<div class="tableWrap" style="margin-bottom:8px"><table><thead><tr><th>Nombre</th><th>Texto</th><th>Estado</th><th></th></tr></thead><tbody>'+filas+'</tbody></table></div>'
+      +'<div class="card"><div class="card-h"><h3 id="bmTit">Nueva plantilla</h3></div><div class="card-b">'
+      +'<input type="hidden" id="bm_id"><div class="row"><label>Nombre</label><input id="bm_nombre" placeholder="Ej: saludo corto"></div>'
+      +'<div class="row"><label>Texto</label><textarea id="bm_texto" placeholder="🎁 {usuario}, {pct} de bono hasta {tope}. {link}"></textarea></div>'
+      +'<div class="row"><label>Activa</label><select id="bm_activo"><option value="true">Sí</option><option value="false">No</option></select></div>'
+      +'<div class="actions"><button class="primary" onclick="bonosMensajeGuardar('+id+')">Guardar plantilla</button></div>'
+      +'<div class="v27-nota">Variables: {usuario} · {pct} · {tope} · {link}</div></div></div>';
+    abrirModal(titulo,html);
+  }catch(e){ abrirModal(titulo,'<p class="small" style="color:#fca5a5">Error: '+safe(e.message)+'</p>'); }
+}
+function bonosMensajeEditar(id,mid){
+  const m=(window._bluMsgs||[]).find(x=>String(x.id)===String(mid)); if(!m) return;
+  setVals({bm_id:m.id,bm_nombre:m.nombre,bm_texto:m.texto,bm_activo:String(m.activo!==false)});
+  const t=$("bmTit"); if(t)t.textContent="Editar plantilla"; const n=$("bm_nombre"); if(n)n.focus();
+}
+async function bonosMensajeGuardar(id){
+  const texto=val("bm_texto"); if(!texto) return toast("Escribí el texto","err");
+  try{ const{error}=await supabaseClient.rpc("admin_bonos_mensaje_guardar",{p_session_token:requireAdminToken(),p_id:Number(id),p_mensaje_id:(val("bm_id")?Number(val("bm_id")):null),p_nombre:val("bm_nombre"),p_texto:texto,p_activo:val("bm_activo")==="true"});
+    if(error) throw error; toast("Plantilla guardada","okb"); bonosMensajes(id);
+  }catch(e){ toast("Error: "+e.message,"err"); }
+}
+async function bonosMensajeToggle(id,mid,activo){
+  const m=(window._bluMsgs||[]).find(x=>String(x.id)===String(mid))||{};
+  try{ const{error}=await supabaseClient.rpc("admin_bonos_mensaje_guardar",{p_session_token:requireAdminToken(),p_id:Number(id),p_mensaje_id:Number(mid),p_nombre:(m.nombre||""),p_texto:(m.texto!=null?m.texto:""),p_activo:!!activo});
+    if(error) throw error; bonosMensajes(id);
+  }catch(e){ toast("Error: "+e.message,"err"); }
+}
+
+// ── Pantalla: Lista negra de una promoción ───────────────────────────────────
+function bonosListaNegra(id){
+  const c=(window._bonosCache||[]).find(x=>String(x.id)===String(id))||{};
+  const otras=(window._bonosCache||[]).filter(x=>String(x.id)!==String(id));
+  const comp=(c.comparte_con||[]).map(String);
+  const checks=otras.length?otras.map(o=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;padding:3px 0"><input type="checkbox" class="blnShare" value="'+o.id+'"'+(comp.indexOf(String(o.id))>=0?" checked":"")+'> '+safe(o.nombre)+' <span class="muted">('+safe(pcLabel(o.pc_codigo))+')</span></label>').join(""):'<p class="small">No hay otras promociones para compartir.</p>';
+  const html='<div class="notice">En la lista negra hay <b>'+safe(c.en_lista_negra||0)+'</b> jugadores (los que ya cobraron). Compartirla hace que <b>no puedan cobrar ninguna de las promociones vinculadas</b>.</div>'
+    +'<div class="card"><div class="card-h"><h3>Compartir lista negra con…</h3></div><div class="card-b">'+checks+'<div class="actions"><button class="primary" onclick="bonosCompartirGuardar('+id+')">Guardar</button></div></div></div>'
+    +'<div class="card"><div class="card-h"><h3>Reiniciar</h3></div><div class="card-b"><div class="v27-nota">Vaciar la lista negra = todos pueden volver a cobrar esta promoción. Usalo al relanzarla.</div><button class="danger" onclick="bonosReiniciar('+id+')">Reiniciar lista negra</button></div></div>';
+  abrirModal("Lista negra · "+safe(c.nombre||("#"+id)),html);
+}
+async function bonosCompartirGuardar(id){
+  const con=[].slice.call(document.querySelectorAll(".blnShare:checked")).map(c=>Number(c.value));
+  try{ const{data,error}=await supabaseClient.rpc("admin_bonos_compartir",{p_session_token:requireAdminToken(),p_id:Number(id),p_con:con});
+    if(error) throw error; toast("Compartida con "+((data&&data.comparte_con)||0),"okb"); cerrarModal(); bonosCargar();
+  }catch(e){ toast("Error: "+e.message,"err"); }
+}
+async function bonosReiniciar(id){
+  if(!confirm("¿Vaciar la lista negra de esta promoción? Todos podrán volver a cobrarla.")) return;
+  try{ const{data,error}=await supabaseClient.rpc("admin_bonos_reiniciar",{p_session_token:requireAdminToken(),p_id:Number(id)});
+    if(error) throw error; toast("Borradas: "+((data&&data.borradas)||0),"okb"); cerrarModal(); bonosCargar();
+  }catch(e){ toast("Error: "+e.message,"err"); }
+}
+
+// ── Progresivo por cargas: editor de hitos ───────────────────────────────────
+function bonoModoCambio(){
+  const m=val("bono_modo"), hr=$("bonoHitosRow"), vr=$("bonoValorRow"), rep=$("bono_repetir");
+  if(hr) hr.style.display=(m==="PROGRESIVO")?"":"none";
+  if(vr) vr.style.display=(m==="PROGRESIVO")?"none":"";
+  if(rep){ if(m==="PROGRESIVO"){ rep.value="SIEMPRE"; rep.disabled=true; } else { rep.disabled=false; } }
+}
+function bonoHitoRender(){
+  const box=$("bonoHitos"); if(!box) return; const hitos=window._bonoHitos||[];
+  box.innerHTML = hitos.length ? hitos.map((h,i)=>'<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">'
+    +'<span class="muted">carga</span><input type="number" min="1" value="'+safe(h.n||"")+'" style="width:80px" onchange="bonoHitoSet('+i+',\'n\',this.value)">'
+    +'<span class="muted">→ $</span><input type="number" min="0" value="'+safe(h.monto||"")+'" style="width:120px" onchange="bonoHitoSet('+i+',\'monto\',this.value)">'
+    +'<button class="small danger" type="button" onclick="bonoHitoQuitar('+i+')">✕</button></div>').join("")
+    : '<p class="small">Sin hitos. Tocá “+ hito”.</p>';
+}
+function bonoHitoAgregar(){ (window._bonoHitos=window._bonoHitos||[]).push({n:"",monto:""}); bonoHitoRender(); }
+function bonoHitoQuitar(i){ (window._bonoHitos||[]).splice(i,1); bonoHitoRender(); }
+function bonoHitoSet(i,k,v){ if(window._bonoHitos&&window._bonoHitos[i]) window._bonoHitos[i][k]=v; }
 </script>
 </body></html>
