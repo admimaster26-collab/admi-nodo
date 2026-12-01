@@ -679,6 +679,16 @@
     </div>
   </div>
 
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h" style="align-items:center">
+      <h3>Alcance de la base</h3>
+      <label style="font-weight:400;font-size:13px;display:flex;gap:6px;align-items:center">Activos últimos
+        <select id="bonoMetDias" onchange="bonosMetricas()"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="60">60 días</option></select>
+      </label>
+    </div>
+    <div class="card-b" id="bonosResumen"><p class="small">Cargando resumen…</p></div>
+  </div>
+
   <div id="bonoForm" class="card hidden" style="margin-bottom:14px">
     <div class="card-h"><h3 id="bonoFormTitulo">Armar promoción</h3><button class="small danger" onclick="bonosCerrarForm()">Cerrar</button></div>
     <div class="card-b">
@@ -4896,6 +4906,39 @@ async function bonosCargar(){
     bonosRenderLista(window._bonosCache);
     const b = $("badgeBonos"); if(b) b.textContent = window._bonosCache.filter(c=>c.estado==="ACTIVA").length;
   }catch(e){ if(cont) cont.innerHTML = '<p class="small" style="color:#fca5a5">Error: '+safe(e.message)+'</p>'; }
+  bonosMetricas();
+}
+
+// ── Resumen: alcance de la base (activos / notis / app) ──────────────────────
+async function bonosMetricas(){
+  const box=$("bonosResumen"); if(!box) return;
+  const dias=Number(($("bonoMetDias")&&$("bonoMetDias").value)||30);
+  box.innerHTML='<p class="small">Cargando resumen…</p>';
+  try{
+    const { data, error } = await supabaseClient.rpc("admin_bonos_metricas",{ p_session_token: requireAdminToken(), p_dias: dias });
+    if(error) throw error;
+    const rows=(data&&data.por_pc)||[];
+    const n=v=>Number(v||0).toLocaleString("es-AR");
+    const pct=(a,b)=>b?Math.round(a*100/b)+"%":"—";
+    const tot=rows.reduce((a,r)=>({activos:a.activos+(r.activos||0),con_app:a.con_app+(r.con_app||0),con_push:a.con_push+(r.con_push||0)}),{activos:0,con_app:0,con_push:0});
+    const kpi=(lab,v,sub)=>'<div class="card" style="flex:1;min-width:150px;margin:0"><div class="card-b" style="padding:12px 14px">'
+      +'<div class="muted" style="font-size:12px">'+lab+'</div>'
+      +'<div style="font-size:26px;font-weight:700;line-height:1.1;margin:4px 0">'+v+'</div>'
+      +'<div class="muted" style="font-size:12px">'+sub+'</div></div></div>';
+    const cards='<div style="display:flex;gap:12px;flex-wrap:wrap">'
+      +kpi("Usuarios activos",n(tot.activos),"cargaron en "+dias+" días")
+      +kpi("Con notificaciones",n(tot.con_push),pct(tot.con_push,tot.activos)+" de los activos")
+      +kpi("Con app instalada",n(tot.con_app),pct(tot.con_app,tot.activos)+" de los activos")
+      +'</div>';
+    const filas=rows.length?rows.map(r=>'<tr><td><strong>'+safe(pcLabel(r.pc_codigo))+'</strong></td>'
+      +'<td class="num">'+n(r.activos)+'</td>'
+      +'<td class="num">'+n(r.con_push)+'<br><span class="muted">'+pct(r.con_push,r.activos)+'</span></td>'
+      +'<td class="num">'+n(r.con_app)+'<br><span class="muted">'+pct(r.con_app,r.activos)+'</span></td></tr>').join("")
+      :'<tr><td colspan="4" class="empty">Sin datos.</td></tr>';
+    box.innerHTML=cards
+      +'<div class="v27-nota" style="margin-top:10px">Activo = cargó de verdad (no cuenta el crédito del bono). Notis = tiene notificaciones activas; App = instaló la app. Los % son sobre los activos de cada oficina.</div>'
+      +'<div class="tableWrap" style="margin-top:8px"><table><thead><tr><th>Oficina</th><th class="num">Activos</th><th class="num">Notis</th><th class="num">App</th></tr></thead><tbody>'+filas+'</tbody></table></div>';
+  }catch(e){ box.innerHTML='<p class="small" style="color:#fca5a5">Error: '+safe(e.message)+'</p>'; }
 }
 
 function bonosRenderLista(camps){
@@ -4919,7 +4962,7 @@ function bonosRenderLista(camps){
           + '<td class="num">'+money(c.gastado||0)+(inv?('<br><span class="muted">'+safe(inv)+'</span>'):"")+'</td>'
           + '<td>'+(c.ultimo?fecha(c.ultimo):"—")+'</td>'
           + '<td class="num">'+safe(c.en_lista_negra||0)+'</td>'
-          + '<td><div class="rowActions"><button class="small blue" onclick="bonosEditar('+c.id+')">Editar</button><button class="small" onclick="bonosUsuarios('+c.id+')">Usuarios</button><button class="small" onclick="bonosMensajes('+c.id+')">Mensajes</button><button class="small" onclick="bonosListaNegra('+c.id+')">Ya cobraron</button>'
+          + '<td><div class="rowActions"><button class="small blue" onclick="bonosEditar('+c.id+')">Editar</button><button class="small" onclick="bonosUsuarios('+c.id+')">Cobraron</button><button class="small" onclick="bonosMensajes('+c.id+')">Mensajes</button><button class="small" onclick="bonosListaNegra('+c.id+')">Repetición</button>'
             + (c.estado!=="ACTIVA" ? '<button class="small primary" onclick="bonosEstado('+c.id+",'ACTIVA')\">Activar</button>" : '<button class="small warning" onclick="bonosEstado('+c.id+",'PAUSADA')\">Pausar</button>")
             + '</div></td>'
           + '</tr>';
@@ -5009,29 +5052,40 @@ async function bonosEstado(id, estado){
 // ── Pantalla: Usuarios de una promoción ──────────────────────────────────────
 async function bonosUsuarios(id){
   const c=(window._bonosCache||[]).find(x=>String(x.id)===String(id))||{};
-  const titulo="Usuarios · "+safe(c.nombre||("#"+id));
+  const titulo="Cobraron · "+safe(c.nombre||("#"+id));
   abrirModal(titulo,'<p class="small">Cargando…</p>');
   try{
     const tok=requireAdminToken();
-    const [rl,ru]=await Promise.all([
-      supabaseClient.rpc("admin_bonos_lista",{p_session_token:tok,p_id:Number(id)}),
+    const [ro,ru]=await Promise.all([
+      supabaseClient.rpc("admin_bonos_otorgados",{p_session_token:tok,p_id:Number(id),p_limit:1000}),
       supabaseClient.rpc("admin_bonos_universo",{p_session_token:tok,p_pc_codigo:(c.pc_codigo||pcSeleccionada()),p_dias:60})
     ]);
-    if(rl.error) throw rl.error;
-    const lista=(rl.data&&rl.data.lista)||[]; const uni=(ru&&ru.data)||{};
-    const filas=lista.length?lista.map(u=>'<tr><td><strong>'+safe(u.usuario)+'</strong></td><td>'+safe(u.telefono||"—")+'</td>'
-      +'<td>'+(u.contactado_at?pill("sí","ok"):'<button class="small blue" onclick="bonosContactar('+id+',\''+encodeURIComponent(u.usuario)+'\')">Marcar</button>')+'</td>'
-      +'<td>'+(u.cobrado_at?pill("cobró","ok"):pill("no","off"))+'</td></tr>').join(""):'<tr><td colspan="4" class="empty">La lista está vacía. Agregá candidatos abajo.</td></tr>';
-    const html='<div class="notice">Oficina '+safe(pcLabel(c.pc_codigo||""))+' · cargaron en 60 días: <b>'+safe(uni.sin_app||0)+'</b> sin app · <b>'+safe(uni.con_app||0)+'</b> con app.</div>'
-      +'<div class="tableWrap" style="margin:8px 0"><table><thead><tr><th>Usuario</th><th>Teléfono</th><th>Contactado</th><th>Cobró</th></tr></thead><tbody>'+filas+'</tbody></table></div>'
-      +'<div class="card"><div class="card-h"><h3>Agregar candidatos</h3></div><div class="card-b">'
+    if(ro.error) throw ro.error;
+    const d=ro.data||{}; const list=d.otorgados||[]; const uni=(ru&&ru.data)||{};
+    const n=v=>Number(v||0).toLocaleString("es-AR");
+    const estPill=e=> e==="BLOQUEADO"?(" "+pill("bloqueado","warn")): e==="LIBERADO"?(" "+pill("liberado","ok")):"";
+    const filas=list.length?list.map(u=>'<tr><td><strong>'+safe(u.usuario)+'</strong>'+(u.titular?'<br><span class="muted">'+safe(u.titular)+'</span>':"")+'</td>'
+      +'<td class="num">'+money(u.monto||0)+'</td>'
+      +'<td>'+safe(u.fecha||"")+estPill(u.estado)+'</td></tr>').join("")
+      :'<tr><td colspan="3" class="empty">Todavía nadie cobró esta promoción.</td></tr>';
+    const kpi=(lab,v)=>'<div class="card" style="flex:1;min-width:130px;margin:0"><div class="card-b" style="padding:10px 12px"><div class="muted" style="font-size:12px">'+lab+'</div><div style="font-size:22px;font-weight:700;margin-top:2px">'+v+'</div></div></div>';
+    const cab='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'
+      +kpi("Cobraron",n(d.total))
+      +kpi("Entregado",money(d.suma||0))
+      +kpi("Bloqueados (rollover)",n(d.bloqueados))
+      +'</div>'
+      +'<div class="notice">Oficina '+safe(pcLabel(c.pc_codigo||""))+' · activos 60 días: <b>'+n(uni.con_app)+'</b> con app · <b>'+n(uni.sin_app)+'</b> sin app.</div>';
+    const tabla='<div class="tableWrap" style="margin:8px 0"><table><thead><tr><th>Usuario</th><th class="num">Bono</th><th>Cuándo</th></tr></thead><tbody>'+filas+'</tbody></table></div>';
+    const outreach='<details style="margin-top:6px"><summary class="small" style="cursor:pointer">Armar lista para contactar (opcional)</summary>'
+      +'<div class="card" style="margin-top:8px"><div class="card-b">'
+      +'<div class="v27-nota" style="margin-bottom:8px">Busca jugadores que cargaron hace poco para ofrecerles la promo. No afecta el motor; es una lista aparte para seguimiento.</div>'
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'
       +'<label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="bluSinApp" checked> Solo sin app</label>'
       +'<label style="font-weight:400">Días <input id="bluDias" type="number" value="60" style="width:70px"></label>'
       +'<button class="blue small" onclick="bonosCandidatos('+id+')">Buscar</button><span style="flex:1"></span>'
       +'<input id="bluManual" placeholder="usuario manual" style="width:150px"><button class="small primary" onclick="bonosAgregarManual('+id+')">Agregar</button>'
-      +'</div><div id="bluCandidatos"><p class="small">Tocá “Buscar” para traer los que cargaron hace poco.</p></div></div></div>';
-    abrirModal(titulo,html);
+      +'</div><div id="bluCandidatos"><p class="small">Tocá “Buscar” para traer los que cargaron hace poco.</p></div></div></div></details>';
+    abrirModal(titulo,cab+tabla+outreach);
   }catch(e){ abrirModal(titulo,'<p class="small" style="color:#fca5a5">Error: '+safe(e.message)+'</p>'); }
 }
 async function bonosContactar(id,usuarioEnc){
@@ -5110,7 +5164,7 @@ function bonosListaNegra(id){
   const html='<div class="notice">Ya cobraron esta promoción <b>'+safe(c.en_lista_negra||0)+'</b> jugadores — no la vuelven a cobrar. Si la compartís con otra promo, quien cobró una <b>no puede cobrar la otra</b>.</div>'
     +'<div class="card"><div class="card-h"><h3>Compartir «ya cobraron» con otras promos…</h3></div><div class="card-b">'+checks+'<div class="actions"><button class="primary" onclick="bonosCompartirGuardar('+id+')">Guardar</button></div></div></div>'
     +'<div class="card"><div class="card-h"><h3>Reiniciar</h3></div><div class="card-b"><div class="v27-nota">Vaciar «ya cobraron» = todos pueden volver a cobrar esta promoción. Usalo al relanzarla.</div><button class="danger" onclick="bonosReiniciar('+id+')">Reiniciar (vaciar cobrados)</button></div></div>';
-  abrirModal("Ya cobraron · "+safe(c.nombre||("#"+id)),html);
+  abrirModal("Repetición · "+safe(c.nombre||("#"+id)),html);
 }
 async function bonosCompartirGuardar(id){
   const con=[].slice.call(document.querySelectorAll(".blnShare:checked")).map(c=>Number(c.value));
