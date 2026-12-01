@@ -1578,7 +1578,7 @@ testResolverAlias = async function(){
   window.adminV21RenderUltimasFiltradas=function(){ const data=window.__adminV21Data||{}, rows=data.ultimas||[], q=String(document.getElementById('dash_search')?.value||'').toLowerCase().trim(); const filtered=!q?rows:rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q)); setHTML('v21Ultimas',filtered.map(r=>`<tr><td>${fmtDate(r.created_at)}</td><td>${esc(r.pc_codigo||'')}</td><td>${esc(r.tipo||'')}</td><td><b>${esc(r.usuario||'')}</b></td><td class="${String(r.tipo).toUpperCase()==='RETIRO'?'v21-money-neg':'v21-money-pos'}">${money(r.monto)}</td><td>${esc(r.origen||'')}</td><td>${esc(r.estado||'')}</td><td>${esc(r.operador||'')}</td><td>${esc(r.billetera_nombre||'')}</td><td>${esc(r.chunior_movimiento_id||'—')}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">Sin operaciones.</td></tr>'); };
   function boot(){ try{ if(!document.getElementById('dash_from')?.value)adminV21SetHoy();else adminV21Refresh(); }catch(e){console.warn('[ADMIN V21 boot]',e);} }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,500));else setTimeout(boot,500);
-  setInterval(()=>{const sec=document.getElementById('section-dashboard'); if(sec&&sec.classList.contains('active'))adminV21Refresh(false);},45000);
+  setInterval(()=>{const sec=document.getElementById('section-dashboard'); if(sec&&sec.classList.contains('active')&&!document.hidden)adminV21Refresh(false);},45000);
 })();
 </script>
 
@@ -1656,7 +1656,7 @@ testResolverAlias = async function(){
   };
   function boot(){ const sec=document.getElementById('section-operacion-vivo'); if(sec&&sec.classList.contains('active'))adminV22LiveRefresh(false); }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,900));else setTimeout(boot,900);
-  setInterval(()=>{const sec=document.getElementById('section-operacion-vivo'); if(sec&&sec.classList.contains('active'))adminV22LiveRefresh(false);},30000);
+  setInterval(()=>{const sec=document.getElementById('section-operacion-vivo'); if(sec&&sec.classList.contains('active')&&!document.hidden)adminV22LiveRefresh(false);},30000);
 })();
 </script>
 
@@ -1826,7 +1826,7 @@ testResolverAlias = async function(){
   if(typeof oldFill === 'function'){
     window.fillPcSelects = function(){ const r=oldFill.apply(this,arguments); setTimeout(window.adminV24ApplyScope,0); return r; };
   }
-  setInterval(window.adminV24ApplyScope,2500);
+  setInterval(function(){ if(document.hidden) return; window.adminV24ApplyScope(); },5000);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(window.adminV24ApplyScope,600));
   else setTimeout(window.adminV24ApplyScope,600);
 })();
@@ -2334,7 +2334,7 @@ testResolverAlias = async function(){
     if(card) card.style.display = '';
     if(encargado && lista){ lista.querySelectorAll('[onclick^="oficinaEliminar"]').forEach(function(b){ b.style.display='none'; }); }
   }
-  setInterval(_applySectionScope, 1500);
+  setInterval(function(){ if(document.hidden) return; _applySectionScope(); }, 5000);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(_applySectionScope,700));
   else setTimeout(_applySectionScope,700);
   const _oldShow = window.showSection;
@@ -2406,7 +2406,7 @@ testResolverAlias = async function(){
     }
   });
   try{ ensureSwitcher(); if(esMulti()) window.fillPcSelects(); }catch(_e){}
-  setInterval(ensureSwitcher, 3000); // mantener el switcher visible si el admi re-renderiza
+  setInterval(function(){ if(document.hidden) return; ensureSwitcher(); }, 5000); // mantener el switcher visible si el admi re-renderiza
 
   // ===== Parte B: campo de checkboxes en el form de operador =====
   var ROW_ID='op_multiofi_row', BOX_ID='op_multiofi';
@@ -4551,7 +4551,7 @@ async function buscarCrm(){
     // Otros parches agregan botones o envuelven showSection más tarde: se acomoda solo.
     var nav=document.querySelector('#appView .nav');
     new MutationObserver(function(){ clearTimeout(window.__v27mo); window.__v27mo=setTimeout(armarMenu,60); }).observe(nav,{childList:true});
-    setInterval(function(){ engancharShow(); var n=document.querySelector('#appView .nav'); if(n) aplicarRol(n); },2000);
+    setInterval(function(){ if(document.hidden) return; engancharShow(); var n=document.querySelector('#appView .nav'); if(n) aplicarRol(n); },5000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(arranque,1300); });
   else setTimeout(arranque,1300);
