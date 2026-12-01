@@ -4903,7 +4903,7 @@ function bonosRenderLista(camps){
   if(!camps.length){ cont.innerHTML = '<div class="notice">No hay promociones todavía. Tocá “+ Armar promoción”.</div>'; return; }
   const estPill = e => ({ACTIVA:"ok",PAUSADA:"warn",BORRADOR:"info",TERMINADA:"off"}[e]||"info");
   const unidad = m => m==="FIJO" ? "$" : "%";
-  cont.innerHTML = '<div class="tableWrap"><table><thead><tr><th>Promoción</th><th>Oficina</th><th>Estado</th><th>Bono</th><th class="num">Entregados</th><th class="num">Gastado / Inversión</th><th>Último</th><th class="num">L. negra</th><th>Acciones</th></tr></thead><tbody>'
+  cont.innerHTML = '<div class="tableWrap"><table><thead><tr><th>Promoción</th><th>Oficina</th><th>Estado</th><th>Bono</th><th class="num">Entregados</th><th class="num">Gastado / Inversión</th><th>Último</th><th class="num">Cobraron</th><th>Acciones</th></tr></thead><tbody>'
     + camps.map(c=>{
         const u = unidad(c.modo);
         const base = c.modo==="PROGRESIVO" ? ("Progresivo ("+(((c.condiciones&&c.condiciones.hitos)||[]).length)+" hitos)") : (c.modo==="FIJO" ? ("$"+Number(c.valor||0).toLocaleString("es-AR")) : (Number(c.valor||0)+"%"));
@@ -4919,7 +4919,7 @@ function bonosRenderLista(camps){
           + '<td class="num">'+money(c.gastado||0)+(inv?('<br><span class="muted">'+safe(inv)+'</span>'):"")+'</td>'
           + '<td>'+(c.ultimo?fecha(c.ultimo):"—")+'</td>'
           + '<td class="num">'+safe(c.en_lista_negra||0)+'</td>'
-          + '<td><div class="rowActions"><button class="small blue" onclick="bonosEditar('+c.id+')">Editar</button><button class="small" onclick="bonosUsuarios('+c.id+')">Usuarios</button><button class="small" onclick="bonosMensajes('+c.id+')">Mensajes</button><button class="small" onclick="bonosListaNegra('+c.id+')">L. negra</button>'
+          + '<td><div class="rowActions"><button class="small blue" onclick="bonosEditar('+c.id+')">Editar</button><button class="small" onclick="bonosUsuarios('+c.id+')">Usuarios</button><button class="small" onclick="bonosMensajes('+c.id+')">Mensajes</button><button class="small" onclick="bonosListaNegra('+c.id+')">Ya cobraron</button>'
             + (c.estado!=="ACTIVA" ? '<button class="small primary" onclick="bonosEstado('+c.id+",'ACTIVA')\">Activar</button>" : '<button class="small warning" onclick="bonosEstado('+c.id+",'PAUSADA')\">Pausar</button>")
             + '</div></td>'
           + '</tr>';
@@ -5107,10 +5107,10 @@ function bonosListaNegra(id){
   const otras=(window._bonosCache||[]).filter(x=>String(x.id)!==String(id));
   const comp=(c.comparte_con||[]).map(String);
   const checks=otras.length?otras.map(o=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400;padding:3px 0"><input type="checkbox" class="blnShare" value="'+o.id+'"'+(comp.indexOf(String(o.id))>=0?" checked":"")+'> '+safe(o.nombre)+' <span class="muted">('+safe(pcLabel(o.pc_codigo))+')</span></label>').join(""):'<p class="small">No hay otras promociones para compartir.</p>';
-  const html='<div class="notice">En la lista negra hay <b>'+safe(c.en_lista_negra||0)+'</b> jugadores (los que ya cobraron). Compartirla hace que <b>no puedan cobrar ninguna de las promociones vinculadas</b>.</div>'
-    +'<div class="card"><div class="card-h"><h3>Compartir lista negra con…</h3></div><div class="card-b">'+checks+'<div class="actions"><button class="primary" onclick="bonosCompartirGuardar('+id+')">Guardar</button></div></div></div>'
-    +'<div class="card"><div class="card-h"><h3>Reiniciar</h3></div><div class="card-b"><div class="v27-nota">Vaciar la lista negra = todos pueden volver a cobrar esta promoción. Usalo al relanzarla.</div><button class="danger" onclick="bonosReiniciar('+id+')">Reiniciar lista negra</button></div></div>';
-  abrirModal("Lista negra · "+safe(c.nombre||("#"+id)),html);
+  const html='<div class="notice">Ya cobraron esta promoción <b>'+safe(c.en_lista_negra||0)+'</b> jugadores — no la vuelven a cobrar. Si la compartís con otra promo, quien cobró una <b>no puede cobrar la otra</b>.</div>'
+    +'<div class="card"><div class="card-h"><h3>Compartir «ya cobraron» con otras promos…</h3></div><div class="card-b">'+checks+'<div class="actions"><button class="primary" onclick="bonosCompartirGuardar('+id+')">Guardar</button></div></div></div>'
+    +'<div class="card"><div class="card-h"><h3>Reiniciar</h3></div><div class="card-b"><div class="v27-nota">Vaciar «ya cobraron» = todos pueden volver a cobrar esta promoción. Usalo al relanzarla.</div><button class="danger" onclick="bonosReiniciar('+id+')">Reiniciar (vaciar cobrados)</button></div></div>';
+  abrirModal("Ya cobraron · "+safe(c.nombre||("#"+id)),html);
 }
 async function bonosCompartirGuardar(id){
   const con=[].slice.call(document.querySelectorAll(".blnShare:checked")).map(c=>Number(c.value));
@@ -5119,7 +5119,7 @@ async function bonosCompartirGuardar(id){
   }catch(e){ toast("Error: "+e.message,"err"); }
 }
 async function bonosReiniciar(id){
-  if(!confirm("¿Vaciar la lista negra de esta promoción? Todos podrán volver a cobrarla.")) return;
+  if(!confirm("¿Vaciar la lista de «ya cobraron»? Todos podrán volver a cobrarla.")) return;
   try{ const{data,error}=await supabaseClient.rpc("admin_bonos_reiniciar",{p_session_token:requireAdminToken(),p_id:Number(id)});
     if(error) throw error; toast("Borradas: "+((data&&data.borradas)||0),"okb"); cerrarModal(); bonosCargar();
   }catch(e){ toast("Error: "+e.message,"err"); }
