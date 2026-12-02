@@ -689,6 +689,27 @@
     <div class="card-b" id="bonosResumen"><p class="small">Cargando resumen…</p></div>
   </div>
 
+  <div class="card" id="plCard" style="margin-bottom:14px">
+    <div class="card-h" style="align-items:center">
+      <h3>🏁 Planificador de carrera</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-weight:400;font-size:13px;display:flex;gap:6px;align-items:center">Ventana
+          <select id="pl_dias"><option value="7">7 días</option><option value="14">14 días</option><option value="30" selected>30 días</option><option value="60">60 días</option></select>
+        </label>
+        <button class="blue small" onclick="plCargar()">Traer datos reales</button>
+      </div>
+    </div>
+    <div class="card-b">
+      <div class="notice">Usa las cargas reales de cada oficina para estimar premios, caja y validez de cada meta antes de armar la promo. Es el mismo criterio que aplica el motor del bono progresivo (ventana + mínimo + cupo por meta).</div>
+      <div id="pl_controls" class="hidden" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:12px 0">
+        <div class="row" style="margin:0"><label>Cajero</label><select id="pl_of" onchange="plRender()"></select></div>
+        <div class="row" style="margin:0"><label>Mínimo de carga que cuenta</label><div id="pl_min" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+        <label class="muted" style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="pl_ne" onchange="plRender()"> Descontar si el jugador retira</label>
+      </div>
+      <div id="pl_body"><p class="small">Tocá “Traer datos reales” para empezar.</p></div>
+    </div>
+  </div>
+
   <div id="bonoForm" class="card hidden" style="margin-bottom:14px">
     <div class="card-h"><h3 id="bonoFormTitulo">Armar promoción</h3><button class="small danger" onclick="bonosCerrarForm()">Cerrar</button></div>
     <div class="card-b">
@@ -698,7 +719,7 @@
         <div class="row"><label>Oficina</label><select id="bono_pc"></select></div>
         <div class="row"><label>Modo</label><select id="bono_modo" onchange="bonoModoCambio()"><option value="PCT">Porcentaje (%)</option><option value="FIJO">Monto fijo ($)</option><option value="PROGRESIVO">Progresivo por cargas</option></select></div>
         <div class="row" id="bonoValorRow"><label>Valor (% o $ según el modo)</label><input id="bono_valor" type="number" min="0" placeholder="20"></div>
-        <div class="row" id="bonoHitosRow" style="display:none"><label>Hitos del progresivo (carga → monto)</label><div id="bonoHitos"></div><button class="small blue" type="button" onclick="bonoHitoAgregar()">+ hito</button><div class="v27-nota">Ej: carga 2 → $1.000, carga 5 → $3.000, carga 10 → $8.000. Monto fijo, sin extras; el recobro queda en “cada vez”.</div></div>
+        <div class="row" id="bonoHitosRow" style="display:none"><label>Progresivo — mínimo de carga que cuenta ($)</label><input id="bono_minimo" type="number" min="0" placeholder="0 = cuenta cualquier carga" style="margin-bottom:10px"><label>Metas (carga → monto → cupo)</label><div id="bonoHitos"></div><button class="small blue" type="button" onclick="bonoHitoAgregar()">+ meta</button><div class="v27-nota">Cuenta solo las cargas ≥ el mínimo hechas dentro de “vigente desde/hasta”. El cupo por meta se llena por orden de llegada (vacío = sin tope). Ej: carga 3 → $1.000 (cupo 500), carga 8 → $5.000.</div></div>
         <div class="row"><label>Extra por app instalada</label><input id="bono_extra_app" type="number" min="0" placeholder="20"></div>
         <div class="row"><label>Extra por notificaciones</label><input id="bono_extra_push" type="number" min="0" placeholder="10"></div>
         <div class="row"><label>Tope por persona ($, opcional)</label><input id="bono_tope" type="number" min="0" placeholder="50000"></div>
@@ -4980,7 +5001,7 @@ function bonosLlenarOficinas(sel){
 }
 
 function bonosNuevo(){
-  setVals({bono_id:"",bono_nombre:"",bono_valor:"",bono_extra_push:"",bono_extra_app:"",bono_tope:"",bono_desde:"",bono_hasta:"",bono_inversion:"",bono_cupo:"",bono_franja_desde:"",bono_franja_hasta:"",bono_mensaje:""});
+  setVals({bono_id:"",bono_nombre:"",bono_valor:"",bono_extra_push:"",bono_extra_app:"",bono_tope:"",bono_desde:"",bono_hasta:"",bono_inversion:"",bono_cupo:"",bono_minimo:"",bono_franja_desde:"",bono_franja_hasta:"",bono_mensaje:""});
   setVals({bono_modo:"PCT",bono_repetir:"NUNCA",bono_permite_sin_app:"true",bono_no_extraible:"false"});
   document.querySelectorAll(".bonoDia").forEach(c=>c.checked=false);
   bonosLlenarOficinas("");
@@ -5001,7 +5022,7 @@ function bonosEditar(id){
   document.querySelectorAll(".bonoDia").forEach(ch=>{ ch.checked = dias.indexOf(Number(ch.value))>=0; });
   const fr = (Array.isArray(c.franjas) && c.franjas[0]) ? c.franjas[0] : null;
   setVals({bono_franja_desde:(fr?(fr.desde||""):""),bono_franja_hasta:(fr?(fr.hasta||""):"")});
-  window._bonoHitos=(c.condiciones&&Array.isArray(c.condiciones.hitos))?c.condiciones.hitos.map(h=>({n:h.n,monto:h.monto})):[]; bonoHitoRender(); bonoModoCambio();
+  window._bonoHitos=(c.condiciones&&Array.isArray(c.condiciones.hitos))?c.condiciones.hitos.map(h=>({n:h.n,monto:h.monto,cupo:(h.cupo||"")})):[]; setVals({bono_minimo:((c.condiciones&&c.condiciones.minimo)||"")}); bonoHitoRender(); bonoModoCambio();
   $("bonoFormTitulo").textContent = "Editar promoción";
   $("bonoForm").classList.remove("hidden");
   scrollTo(0,0);
@@ -5025,9 +5046,10 @@ async function bonosGuardar(){
     no_extraible: val("bono_no_extraible")==="true", mensaje_jugador: val("bono_mensaje")
   };
   if(camp.modo==="PROGRESIVO"){
-    const hitos=(window._bonoHitos||[]).filter(h=>Number(h.n)>0&&Number(h.monto)>0).map(h=>({n:Number(h.n),monto:Number(h.monto)})).sort((a,b)=>a.n-b.n);
-    if(!hitos.length) return toast("Agregá al menos un hito (carga → monto)","err");
-    camp.condiciones={hitos:hitos}; camp.repetir="SIEMPRE"; camp.valor=0;
+    const minimo=Number(val("bono_minimo")||0);
+    const hitos=(window._bonoHitos||[]).filter(h=>Number(h.n)>0&&Number(h.monto)>0).map(h=>{const o={n:Number(h.n),monto:Number(h.monto)}; if(Number(h.cupo)>0)o.cupo=Number(h.cupo); return o;}).sort((a,b)=>a.n-b.n);
+    if(!hitos.length) return toast("Agregá al menos una meta (carga → monto)","err");
+    camp.condiciones={hitos:hitos, minimo:minimo}; camp.repetir="SIEMPRE"; camp.valor=0;
   }
   const id = val("bono_id"); if(id) camp.id = id;
   try{
@@ -5189,13 +5211,149 @@ function bonoModoCambio(){
 function bonoHitoRender(){
   const box=$("bonoHitos"); if(!box) return; const hitos=window._bonoHitos||[];
   box.innerHTML = hitos.length ? hitos.map((h,i)=>'<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">'
-    +'<span class="muted">carga</span><input type="number" min="1" value="'+safe(h.n||"")+'" style="width:80px" onchange="bonoHitoSet('+i+',\'n\',this.value)">'
-    +'<span class="muted">→ $</span><input type="number" min="0" value="'+safe(h.monto||"")+'" style="width:120px" onchange="bonoHitoSet('+i+',\'monto\',this.value)">'
+    +'<span class="muted">carga</span><input type="number" min="1" value="'+safe(h.n||"")+'" style="width:72px" onchange="bonoHitoSet('+i+',\'n\',this.value)">'
+    +'<span class="muted">→ $</span><input type="number" min="0" value="'+safe(h.monto||"")+'" style="width:110px" onchange="bonoHitoSet('+i+',\'monto\',this.value)">'
+    +'<span class="muted">cupo</span><input type="number" min="0" value="'+safe(h.cupo||"")+'" placeholder="∞" style="width:80px" onchange="bonoHitoSet('+i+',\'cupo\',this.value)">'
     +'<button class="small danger" type="button" onclick="bonoHitoQuitar('+i+')">✕</button></div>').join("")
-    : '<p class="small">Sin hitos. Tocá “+ hito”.</p>';
+    : '<p class="small">Sin metas. Tocá “+ meta”.</p>';
 }
-function bonoHitoAgregar(){ (window._bonoHitos=window._bonoHitos||[]).push({n:"",monto:""}); bonoHitoRender(); }
+function bonoHitoAgregar(){ (window._bonoHitos=window._bonoHitos||[]).push({n:"",monto:"",cupo:""}); bonoHitoRender(); }
 function bonoHitoQuitar(i){ (window._bonoHitos||[]).splice(i,1); bonoHitoRender(); }
 function bonoHitoSet(i,k,v){ if(window._bonoHitos&&window._bonoHitos[i]) window._bonoHitos[i][k]=v; }
+
+// ====================== PLANIFICADOR DE CARRERA (datos vivos) ======================
+const PL_T=[0,1000,2000,3000,5000,10000];
+const PL={D:null,TODOS:null,minI:0,tab:'plan',ne:false,q:1,ALFA:0.5,TAU:0.6,
+  metas:[{n:3,m:3000,c:0},{n:6,m:8000,c:0},{n:9,m:15000,c:0}]};
+function plCorto(n){n=Math.round(n);return Math.abs(n)>=1e6?'$'+(n/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M':'$'+n.toLocaleString('es-AR');}
+function plEnt(n){return Math.round(n).toLocaleString('es-AR');}
+function plR500(n){return Math.max(0,Math.round(n/500)*500);}
+function plDatos(pc,i){return pc==='*'?PL.TODOS[i]:PL.D[pc][i];}
+async function plCargar(){
+  const dias=Number(($('pl_dias')&&$('pl_dias').value)||30);
+  const body=$('pl_body'); if(body) body.innerHTML='<p class="small">Trayendo cargas reales…</p>';
+  try{
+    const {data,error}=await supabaseClient.rpc('admin_carrera_embudo',{p_session_token:requireAdminToken(),p_dias:dias});
+    if(error) throw error;
+    const ofs=(data&&data.oficinas)||{};
+    const keys=Object.keys(ofs).sort((a,b)=>((parseInt(a.replace(/\D/g,''))||999)-(parseInt(b.replace(/\D/g,''))||999)));
+    if(!keys.length){ if(body) body.innerHTML='<div class="notice">No hay cargas en la ventana elegida.</div>'; return; }
+    PL.D=ofs;
+    PL.TODOS=PL_T.map((_,i)=>{const s=[0,1,2,3].map(()=>new Array(12).fill(0));
+      keys.forEach(k=>{const t=ofs[k][i]; for(let a=0;a<4;a++)for(let j=0;j<12;j++)s[a][j]+=Number((t&&t[a]&&t[a][j])||0);}); return s;});
+    const of=$('pl_of'); const prev=of.value; of.innerHTML='<option value="*">Todos los cajeros</option>'+keys.map(k=>'<option>'+safe(k)+'</option>').join(''); if(prev&&(prev==='*'||keys.indexOf(prev)>=0))of.value=prev;
+    $('pl_min').innerHTML=PL_T.map((t,i)=>'<button type="button" class="small'+(i===PL.minI?' primary':'')+'" onclick="plSetMin('+i+')">'+(t?('$'+t.toLocaleString('es-AR')):'Sin mínimo')+'</button>').join('');
+    $('pl_controls').classList.remove('hidden');
+    plRender();
+  }catch(e){ if(body) body.innerHTML='<p class="small" style="color:#fca5a5">Error: '+safe(e.message)+'</p>'; }
+}
+function plSetMin(i){ PL.minI=i; const box=$('pl_min'); if(box)[].forEach.call(box.children,(b,j)=>b.classList.toggle('primary',j===i)); plRender(); }
+function plTab(t){ PL.tab=t; plRender(); }
+function plQ(v){ PL.q=Math.max(0,Math.min(100,Number(v)||0))/100; plRender(); }
+function plAddMeta(){ const u=PL.metas.length?PL.metas[PL.metas.length-1]:{n:1,m:1000}; PL.metas.push({n:Math.min(12,(+u.n||1)+3),m:plR500((+u.m||1000)*1.8),c:0}); plRender(); }
+function plDelMeta(k){ PL.metas.splice(k,1); plRender(); }
+function plMetaSet(k,key,v){ if(PL.metas[k]){ PL.metas[k][key]=Number(v)||0; plRender(); } }
+function plCalc(pc,i){
+  const e=plDatos(pc,i); if(!e) return null;
+  const hs=PL.metas.filter(h=>(+h.m)>0&&(+h.n)>=1&&(+h.n)<=12).map(h=>({n:Math.round(+h.n),m:+h.m})).sort((a,b)=>a.n-b.n);
+  if(!hs.length) return null;
+  let costo=0,vuelve=0;
+  hs.forEach(h=>{h.lleg=e[0][h.n-1]; h.paga=h.lleg*h.m; h.vuelve=PL.ne?e[3][h.n-1]*h.m:0; costo+=h.paga; vuelve+=h.vuelve;});
+  const p=hs[0].n-1, cobran=e[0][p], dep=e[1][p]*1000, ret=e[2][p]*1000, neto=dep-ret;
+  return {hs,costo,vuelve,cobran,dep,ret,neto,pct:neto>0?costo/neto*100:null};
+}
+function plTile(lab,v,sub){return '<div class="card" style="flex:1;min-width:150px;margin:0"><div class="card-b" style="padding:12px 14px"><div class="muted" style="font-size:12px">'+lab+'</div><div style="font-size:24px;font-weight:700;line-height:1.1;margin:4px 0">'+v+'</div><div class="muted" style="font-size:12px">'+sub+'</div></div></div>';}
+function plRender(){
+  if(!PL.D) return;
+  PL.ne=$('pl_ne')&&$('pl_ne').checked;
+  const pc=($('pl_of')&&$('pl_of').value)||'*';
+  const tabs='<div style="display:flex;gap:8px;margin-bottom:12px">'
+    +'<button class="small'+(PL.tab==='plan'?' primary':'')+'" onclick="plTab(\'plan\')">Planificar carrera</button>'
+    +'<button class="small'+(PL.tab==='real'?' primary':'')+'" onclick="plTab(\'real\')">Análisis real</button></div>';
+  $('pl_body').innerHTML=tabs+(PL.tab==='plan'?plPlan(pc):plReal(pc));
+}
+function plReal(pc){
+  const i=PL.minI, r=plCalc(pc,i), base=plDatos(pc,0)[0][0];
+  if(!r) return '<div class="notice">Agregá metas en “Planificar carrera”.</div>';
+  const tiles='<div style="display:flex;gap:12px;flex-wrap:wrap">'
+    +plTile('Premios a pagar',plCorto(r.costo),plEnt(r.cobran)+' de '+plEnt(base)+' cobran algo')
+    +plTile('Cargaron',plCorto(r.dep),'retiraron '+plCorto(r.ret))
+    +plTile('Queda en caja',plCorto(r.neto),'cargas − retiros')
+    +plTile('De cada $100 en caja',r.pct==null?'—':'$'+r.pct.toLocaleString('es-AR',{maximumFractionDigits:1}),'van a premios')+'</div>';
+  const det='<div class="tableWrap" style="margin-top:12px"><table><thead><tr><th>Meta</th><th class="num">Llegan</th><th class="num">Se paga</th></tr></thead><tbody>'
+    +r.hs.map(h=>'<tr><td>'+h.n+'ª · '+plCorto(h.m)+'</td><td class="num">'+plEnt(h.lleg)+'</td><td class="num">'+plCorto(h.paga)+'</td></tr>').join('')+'</tbody></table></div>';
+  const filas=PL_T.map((t,j)=>{const q=plCalc(pc,j); if(!q)return ''; return '<tr'+(j===i?' style="background:#0f172a"':'')+'><td>'+(t?('$'+t.toLocaleString('es-AR')):'Sin mínimo')+'</td><td class="num">'+plEnt(q.cobran)+'</td><td class="num">'+plCorto(q.costo)+'</td><td class="num">'+plCorto(q.neto)+'</td><td class="num">'+(q.pct==null?'—':'$'+q.pct.toLocaleString('es-AR',{maximumFractionDigits:1}))+'</td></tr>';}).join('');
+  const comp='<div class="tableWrap" style="margin-top:12px"><table><thead><tr><th>Mínimo</th><th class="num">Cobran algo</th><th class="num">Premios</th><th class="num">Caja neta</th><th class="num">$ x $100</th></tr></thead><tbody>'+filas+'</tbody></table></div>';
+  return tiles+det+comp;
+}
+function plPlan(pc){
+  const i=PL.minI, e=plDatos(pc,i), q=PL.q;
+  const base=e[0][0], C0=e[1][0]*1000, Ret0=e[2][0]*1000, caja=C0-Ret0;
+  let sumJ=0; for(let n=0;n<12;n++) sumJ+=e[0][n]; const minDeps=PL_T[i]*sumJ;
+  let gasto=0,vuelve=0,techo=0,cum=0,prev=0,rows='',fh='';
+  const mets=PL.metas.map(m=>({n:Math.max(1,Math.min(12,Math.round(+m.n||1))),m:+m.m||0,c:+m.c||0}));
+  mets.forEach((mt,k)=>{
+    const reach=e[0][mt.n-1], J=e[0][mt.n-1], shareRet=J>0?e[3][mt.n-1]/J:0, avgReal=J>0?e[1][mt.n-1]*1000/J:0;
+    const elig=mt.c>0?Math.min(reach,mt.c):reach, reclaman=elig*q;
+    gasto+=reclaman*mt.m; techo+=elig*mt.m; vuelve+=PL.ne?reclaman*shareRet*mt.m:0;
+    const incMin=(mt.n-prev)*PL_T[i], piso=PL.ALFA*incMin, techoV=PL.TAU*avgReal; cum+=mt.m;
+    let urg,ucls; if(mt.c<=0){urg='sin cupo';ucls='info';} else if(mt.c<reach){urg='se llena';ucls='ok';} else {urg='sobra';ucls='warn';}
+    let vv,vcls; if(mt.m<piso){vv='poco gancho';vcls='warn';} else if(techoV>0&&cum>techoV){vv='caro';vcls='off';} else {vv='ok';vcls='ok';}
+    rows+='<tr>'
+      +'<td><input type="number" min="1" max="12" value="'+mt.n+'" style="width:64px" onchange="plMetaSet('+k+',\'n\',this.value)"></td>'
+      +'<td><input type="number" min="0" step="500" value="'+mt.m+'" style="width:110px" onchange="plMetaSet('+k+',\'m\',this.value)"></td>'
+      +'<td><input type="number" min="0" value="'+(mt.c||"")+'" placeholder="∞" style="width:78px" onchange="plMetaSet('+k+',\'c\',this.value)"></td>'
+      +'<td class="num">'+plEnt(reach)+'</td>'
+      +'<td>'+pill(urg,ucls)+'</td>'
+      +'<td>'+pill(vv,vcls)+' <span class="muted" style="font-size:11px">tope '+plCorto(techoV)+'</span></td>'
+      +'<td><button class="small danger" onclick="plDelMeta('+k+')">✕</button></td></tr>';
+    const pctBase=base>0?reach/base*100:0, cupoPct=mt.c>0&&base>0?Math.min(100,mt.c/base*100):null;
+    fh+='<div style="display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:center;margin:7px 0">'
+      +'<div><strong>'+mt.n+'ª</strong> '+plCorto(mt.m)+'<br><span class="muted" style="font-size:12px">llegan '+plEnt(reach)+' ('+pctBase.toFixed(0)+'%) · reclaman '+plEnt(reclaman)+'</span></div>'
+      +'<div style="position:relative;height:26px;background:#0f172a;border:1px solid #334155;border-radius:6px;overflow:hidden">'
+      +'<div style="height:100%;width:'+Math.max(2,pctBase)+'%;background:linear-gradient(90deg,#7c3aed,#22d3ee)"></div>'
+      +(cupoPct!=null?'<div style="position:absolute;top:0;bottom:0;left:'+cupoPct+'%;width:2px;background:#e2e8f0"></div>':'')
+      +'</div></div>';
+    prev=mt.n;
+  });
+  const gastoNeto=gasto-vuelve, presup=caja-gastoNeto, pctCaja=caja>0?gastoNeto/caja*100:null, pctMin=minDeps>0?gasto/minDeps*100:null;
+  const metastab='<div class="tableWrap"><table><thead><tr><th>Carga</th><th>Premio $</th><th>Cupo</th><th class="num">Llegan</th><th>¿Se llena?</th><th>Validez</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  const ctrls='<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0">'
+    +'<button class="small blue" onclick="plAddMeta()">+ meta</button>'
+    +'<button class="small primary" onclick="plSugerir()">Sugerir carrera</button>'
+    +'<label class="muted" style="display:flex;gap:6px;align-items:center;font-weight:400">Reclaman <input type="range" min="40" max="100" step="5" value="'+Math.round(q*100)+'" onchange="plQ(this.value)" style="width:120px"> '+Math.round(q*100)+'%</label>'
+    +'<button class="small" style="margin-left:auto" onclick="plAplicar()">Usar estas metas en una promo →</button></div>';
+  const balance='<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">'
+    +plTile('Depósitos del grupo',plCorto(C0),plEnt(base)+' arrancan')
+    +plTile('Gasto en premios',plCorto(gasto),(PL.ne?'neto '+plCorto(gastoNeto)+' · ':'')+'tope '+plCorto(techo))
+    +plTile('Queda en caja',plCorto(presup),'caja neta '+plCorto(caja))
+    +plTile('Premios sobre caja',pctCaja==null?'—':pctCaja.toFixed(0)+'%',pctMin==null?'':'s/ mínimos '+pctMin.toFixed(0)+'%')+'</div>';
+  const aviso=presup<0?'<div class="notice" style="border-color:#ef4444;color:#fca5a5;margin-top:10px">Los premios se comen la caja: da pérdida con estos datos. Bajá premios, subí el mínimo o poné cupos.</div>':'';
+  return metastab+ctrls+'<h4 style="margin:14px 0 4px">Proyección de cumplimiento</h4>'+(fh||'<p class="small">Agregá metas.</p>')+balance+aviso
+    +'<div class="v27-nota" style="margin-top:10px">Depósitos = lo que cargaron de verdad los que arrancan. Caja neta = cargas − retiros. Validez: “poco gancho” si el premio no acompaña lo que hay que cargar; “caro” si la suma de premios de un ganador supera el '+Math.round(PL.TAU*100)+'% de lo que depositó. Es una estimación sobre la ventana elegida, no una promesa.</div>';
+}
+function plSugerir(){
+  const pc=($('pl_of')&&$('pl_of').value)||'*', i=PL.minI, e=plDatos(pc,i);
+  const base=e[0][0]; let last=1; for(let n=12;n>=2;n--){ if(e[0][n-1]>=Math.max(3,base*0.04)){ last=n; break; } }
+  const k=Math.max(3,Math.min(5,PL.metas.length||3)); let ns=[];
+  for(let j=0;j<k;j++){ const n=Math.max(2,Math.round(2+(last-2)*j/(k-1))); if(ns.indexOf(n)<0)ns.push(n); }
+  let cum=0,prev=0,out=[];
+  ns.forEach(n=>{ const J=e[0][n-1], reach=J, avgReal=J>0?e[1][n-1]*1000/J:0;
+    const incMin=(n-prev)*PL_T[i], piso=PL.ALFA*incMin, techoRest=Math.max(0,PL.TAU*avgReal-cum);
+    let m=plR500(Math.max(piso,Math.min(techoRest,(piso+techoRest)/2))); if(m<500)m=plR500(Math.max(piso,incMin*0.5))||1000;
+    let c=Math.max(1,Math.ceil(reach*0.85)); if(out.length)c=Math.min(c,out[out.length-1].c);
+    out.push({n:n,m:m,c:c}); cum+=m; prev=n; });
+  PL.metas=out; plRender();
+}
+function plAplicar(){
+  const pc=($('pl_of')&&$('pl_of').value)||'*';
+  bonosNuevo();
+  setVals({bono_modo:'PROGRESIVO', bono_minimo:PL_T[PL.minI]});
+  if(pc!=='*'&&typeof bonosLlenarOficinas==='function') bonosLlenarOficinas(pc);
+  window._bonoHitos=PL.metas.filter(m=>(+m.n)>0&&(+m.m)>0).map(m=>({n:Math.round(+m.n),monto:Math.round(+m.m),cupo:((+m.c)>0?Math.round(+m.c):"")}));
+  bonoHitoRender(); bonoModoCambio();
+  const f=$('bonoForm'); if(f){ f.classList.remove('hidden'); f.scrollIntoView({behavior:'smooth'}); }
+  toast('Metas cargadas en Armar promoción. Revisá y guardá.','okb');
+}
 </script>
 </body></html>
